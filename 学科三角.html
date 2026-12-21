@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#89d0ff">
+<title>学科三角 · 测测你还剩多少人味</title>
+<meta name="description" content="一线生产、脱产空转、抽象推演。拖动小猫，选个工种，看看自己还剩几成人味。">
+<link id="favicon" rel="icon">
+<style>*{box-sizing:border-box}
+:root{
+  --ink:#22334e;--paper:#fffdf4;--shadow:#294564;--edge:3px;
+  --panel:clamp(384px,32vw,462px);
+  --board:min(48vw,71vh,680px);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Source Han Sans SC",Arial,sans-serif;
+  color:var(--ink);background:#91d8ff;font-synthesis:weight;
+}
+body,h1,h2,h3,p{margin:0}
+body{min-width:300px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,a,input{touch-action:manipulation}
+button,a{color:inherit;font:inherit;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:0;border:0;user-select:none;-webkit-user-select:none;text-decoration:none;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2861d4;outline-offset:4px}
+button:disabled{opacity:.4;cursor:default}
+img.px{display:block;image-rendering:pixelated;width:1.45em;height:1.45em;flex:none;user-select:none;pointer-events:none}
+.lineicon{width:1.3em;height:1.3em;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#world{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center}
+#meadow{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:-1}
+header{display:flex;align-items:center;justify-content:space-between;padding-top:max(clamp(22px,4vh,45px),env(safe-area-inset-top));width:min(90%,1420px)}
+h1{display:flex;align-items:center;font-size:clamp(1.85rem,2.7vw,2.75rem);line-height:1.2;font-weight:1000;gap:.27em;letter-spacing:.04em;user-select:none}
+h1 span{-webkit-text-stroke:.04em var(--ink);text-shadow:0 .07em white,0 .11em #6aa9db}
+.logo{width:1.33em;filter:drop-shadow(0 2px 0 #fff)}
+.shine{width:.7em;align-self:flex-start}
+nav{display:flex;gap:15px}
+.square,.key,.corner,.window,.answer,.major{
+  border:var(--edge) solid var(--ink);background:var(--paper);border-radius:14px;box-shadow:0 4px 0 var(--shadow);
+}
+.square,.key,.corner,.answer,.major{transition:transform .1s,box-shadow .1s,background-color .15s;font-weight:800}
+.square{width:48px;height:46px;font:1000 1.625rem/1 Arial,sans-serif;border-radius:13px;background:#fffef7;box-shadow:inset 0 -4px #e1ebf4,0 3px var(--shadow)}
+#audio{font-size:1.25rem}
+#audio[aria-pressed=false] .playing,#audio[aria-pressed=true] .muted{display:none}
+main{flex:1;display:grid;grid-template-columns:var(--board) var(--panel);gap:clamp(36px,5vw,90px);align-items:center;justify-content:center;padding:18px 0 max(70px,10vh);width:100%;max-width:1500px}
+.field{position:relative;aspect-ratio:600/584;width:100%;isolation:isolate;user-select:none;-webkit-user-select:none}
+#board{width:100%;height:100%;display:block;overflow:visible;touch-action:none}
+.touchable{touch-action:none;cursor:crosshair}
+#marker{cursor:grab;transform-origin:0 0}
+.dragging .touchable,.dragging #marker{cursor:grabbing}
+.bounce{animation:float 2.4s steps(3,end) infinite}
+.dragging .bounce{animation:none;transform:translateY(-5px)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.corner{position:absolute;gap:.4em;font-size:clamp(1rem,1.55vw,1.4rem);height:2.25em;min-height:42px;padding:0 .72em;border-radius:14px;line-height:1;white-space:nowrap;box-shadow:0 3px var(--shadow);letter-spacing:.02em}
+.corner img.px{width:1.56em;height:1.56em}
+.corner.north{top:-6px;left:50%;translate:-50% 0;background:#f6f0ff}
+.corner.west{bottom:0;left:11%;translate:-50% 0;background:#edffe8}
+.corner.east{bottom:0;left:89%;translate:-50% 0;background:#fff7db}
+.hint{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;height:3.05em;white-space:nowrap;font-weight:700;font-size:clamp(.92rem,1.18vw,1.125rem);text-shadow:1px 1px #ffffffad,-1px -1px #ffffffad,1px -1px #ffffffad,-1px 1px #ffffffad}
+.hint img.px{transform:rotate(-16deg);animation:nudge 3s steps(4,end) infinite}
+@keyframes nudge{0%,70%,100%{transform:rotate(-16deg)}85%{transform:translateY(-4px) rotate(-10deg)}}
+.window{border-radius:22px;overflow:hidden;box-shadow:0 6px var(--shadow),0 13px 0 #22436424,inset 0 -5px #f2e6cf}
+.sheet{--pad:clamp(21px,2vw,30px);min-width:0}
+.bar{display:flex;justify-content:space-between;align-items:center;background:#fff4ce;min-height:62px;border-bottom:3px solid var(--ink);padding:0 var(--pad,24px);box-shadow:inset 0 4px 0 #fffbe8}
+.bar h2{font-weight:900;font-size:clamp(1.18rem,1.5vw,1.375rem);display:flex;gap:9px;align-items:center;line-height:1.3}
+#save,.close{font-weight:700;gap:5px;min-height:44px;font-size:.9375rem}
+.close{margin-right:-10px;width:44px;font-size:1.125rem}
+.content{padding:clamp(20px,3vh,28px) var(--pad) clamp(27px,4vh,36px)}
+.profile{display:flex;align-items:center;gap:clamp(12px,1.3vw,19px);min-height:94px}
+#stamp{flex:none;width:22%;aspect-ratio:1;display:grid;place-items:center;position:relative}
+#stamp:before,#stamp:after{content:"";position:absolute;width:12%;aspect-ratio:1;background:#ffc438;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
+#stamp:before{top:11%;left:0}#stamp:after{bottom:0;right:4%}
+#traitIcon{width:95%;height:auto}
+#trait{font-size:clamp(1.5rem,2vw,1.8rem);font-weight:1000;line-height:1.4;width:fit-content;letter-spacing:.015em;background:linear-gradient(transparent 66%,#ffe688 66% 91%,transparent 91%)}
+#source{font-size:.875rem;color:#465b75;font-weight:bold;margin-bottom:2px}
+#blurb{font-size:1rem;line-height:1.6;color:#455471;margin-top:6px;text-wrap:pretty}
+#rows{padding:16px 0 19px;display:flex;flex-direction:column;gap:0;border-top:2px dashed #dedbc9;margin-top:20px}
+.row{display:flex;align-items:center;gap:10px;font-size:1.0625rem;font-weight:bold;min-height:44px;white-space:nowrap}
+.row .px{width:27px;height:27px;margin-right:-4px}
+.meter{flex:1;position:relative;display:flex;align-items:center;height:44px;min-width:40px;margin-inline:3px}
+.track{width:100%;height:20px;border:2.5px solid var(--ink);border-radius:6px;background:#e8e9e9;overflow:hidden;box-shadow:inset 0 3px 0 #0000000c}
+.fill{height:100%;background:var(--tone);box-shadow:inset 0 4px 0 #ffffff63,inset 0 -3px 0 #52370019}
+.meter input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
+.meter:focus-within .track{outline:3px solid #3f83ef;outline-offset:3px}
+.percent{min-width:4ch;text-align:right;font:900 1.25rem/1.3 Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:15px 14px}
+.key{background:#f6faff;box-shadow:0 4px var(--ink),inset 0 -5px #dce7f3,inset 0 4px white;font-size:1.0625rem;min-height:48px;line-height:1.3;border-radius:13px}
+.primary{grid-column:1/-1;background:#ffda52;box-shadow:0 4px var(--ink),inset 0 -6px #ffaf39,inset 0 5px #fff292;min-height:58px;font-size:1.25rem;letter-spacing:.03em}
+#random .px{transform:rotate(12deg)}
+@media(hover:hover){
+  :is(.key,.square,.answer,.major,.corner):hover{transform:translateY(-2px);filter:brightness(1.025)}
+  :is(.answer,.major):hover{background-color:#fff6c8}
+  #save:hover,.close:hover{color:#2264a3}
+}
+:is(.key,.square,.answer,.major,.corner):active{transform:translateY(3px);box-shadow:0 1px var(--ink),inset 0 -2px #22334e22}
+.pop{animation:pop .28s both}
+@keyframes pop{0%{transform:scale(.88)}65%{transform:scale(1.08)}100%{transform:scale(1)}}
+dialog{width:min(464px,92vw);padding:0;margin:auto;color:var(--ink);max-height:min(90vh,850px);max-height:min(90dvh,850px)}
+dialog[open]{display:flex;flex-direction:column;animation:open .16s ease-out}
+dialog::backdrop{background:#132f50a6}
+@keyframes open{from{transform:translateY(10px);opacity:.4}}
+body:has(dialog[open]){overflow:hidden}
+#inside{padding:24px 24px 28px;overflow:auto;overscroll-behavior:contain;line-height:1.65}
+#inside .key{width:100%;margin-bottom:6px}
+#inside h3{font-size:1.36rem;line-height:1.55;margin:14px 0 20px}
+#inside p{margin-bottom:15px}
+#inside .note{font-size:.91rem;color:#55637b}
+#inside .footnote{font-size:.93rem;color:#55637b;margin:17px 0 0;text-align:center}
+.stage{display:flex;gap:12px;align-items:center;font:900 1.125rem Consolas,monospace}
+.steps{display:flex;flex:1;gap:5px}
+.steps i{height:10px;flex:1;border-radius:3px;background:#e2e6e8}
+.steps i.done{background:#56c67b}
+.steps i.now{background:#f7b630}
+.answer{padding:12px;text-align:left;justify-content:flex-start;width:100%;min-height:58px;border-width:2px;border-radius:12px;margin-bottom:14px;background:#f4faff;box-shadow:0 3px var(--shadow)}
+.letter{font:bold 1rem Arial;display:grid;place-items:center;flex:none;width:29px;height:29px;background:white;border:2px solid;border-radius:8px;margin-right:2px}
+#prev{min-height:40px;padding:0 12px;font-size:.95rem;font-weight:bold}
+.quizfoot{display:flex;align-items:center;justify-content:space-between;color:#4c5e76;font-size:.9rem}
+#popup.atlas{width:min(608px,94vw)}
+.majors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding-bottom:5px}
+.major{font-size:1rem;box-shadow:0 3px var(--shadow);padding:8px 3px;min-height:46px;border:2px solid;border-radius:10px;gap:5px}
+.major[aria-pressed=true]{background:#ffda52}
+.major{justify-content:flex-start;text-align:left;gap:10px;padding:8px 12px;line-height:1.4}
+.major small{display:block;color:#586483;font-size:.8rem;font-weight:500;margin-top:2px}
+.measure{min-width:3em}
+#roles:not([hidden]){display:flex;gap:6px;margin:13px 0 0}
+#roles button{flex:1;font-size:.91rem;font-weight:bold;padding:6px 2px;min-height:41px;border-radius:9px;border:2px solid #c1c7ca;background:#f8f9f5}
+#roles button[aria-pressed=true]{background:#ffdf71;border-color:var(--ink)}
+#roles:not([hidden])+#rows{margin-top:12px}
+#popup.poster{width:min(440px,92vw)}
+.poster #inside{display:flex;flex-direction:column;align-items:center;padding-top:16px}
+#poster{display:block;max-width:100%;width:auto;height:auto;max-height:55vh;max-height:54dvh;min-height:140px;object-fit:contain;border-radius:9px}
+.poster .note{margin-top:12px;text-align:center}
+#inside .legend{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+.legend .px{width:36px;height:36px}
+.legend b{display:block}
+#inside .legend div{font-size:1rem}
+@media(min-width:901px) and (max-height:780px){
+  :root{--board:min(48vw,max(505px,72vh))}
+  main{padding:15px 0 58px}
+  .bar{min-height:55px}.content{padding-top:18px;padding-bottom:26px}
+  .profile{min-height:85px}#rows{margin-top:16px;padding:10px 0 14px}
+  .primary{min-height:54px}
+}
+@media(min-width:901px) and (max-width:1020px){
+  :root{--panel:370px;--board:46vw}main{gap:30px}
+  .hint .wide{display:none}
+}
+@media(max-width:900px){
+  :root{--edge:2.5px}
+  header{width:min(90%,620px);padding-top:max(16px,env(safe-area-inset-top))}
+  h1{font-size:clamp(1.55rem,6.1vw,2rem)}
+  nav{gap:10px}.square{width:44px;height:42px;border-radius:12px;font-size:1.45rem}
+  #audio{font-size:1.1rem}
+  main{grid-template-columns:min(92vw,480px);align-content:center;gap:clamp(23px,3vh,30px);padding:16px 0 max(34px,env(safe-area-inset-bottom))}
+  .field{width:min(100%,max(320px,100svh - 511px));justify-self:center}
+  .corner{font-size:1rem;height:40px;min-height:40px;border-radius:11px;padding:0 9px;gap:5px}
+  .corner.north{top:-10px}
+  .corner.west,.corner.east,.hint{bottom:-9px}
+  .corner.west{left:0;translate:0}.corner.east{right:0;left:auto;translate:0}
+  .corner .px{width:24px;height:24px}
+  .hint{height:41px;font-size:.875rem;gap:5px}
+  .hint .wide{display:none}
+  .window{border-radius:17px;box-shadow:0 5px var(--shadow),0 10px 0 #22436424,inset 0 -4px #f2e6cf}
+  .sheet{--pad:clamp(14px,4.3vw,22px)}
+  .bar{min-height:50px;border-bottom-width:2px;padding:0 var(--pad,16px)}
+  .bar h2{font-size:1.125rem;gap:6px}
+  #save{font-size:.875rem}
+  .content{padding:14px var(--pad) 21px}
+  .profile{gap:10px;min-height:78px}
+  #stamp{width:20%}
+  #trait{font-size:1.375rem}
+  #blurb{font-size:.96rem;line-height:1.45;margin-top:3px}
+  #rows{margin-top:12px;padding:5px 0 9px}
+  .row{font-size:1rem;gap:7px;min-height:35px}
+  .row .px{width:24px;height:24px}
+  .track{height:17px;border-width:2px}
+  .meter{height:36px}
+  .percent{font-size:1.08rem}
+  .actions{gap:11px 10px}
+  .key{min-height:44px;font-size:1rem;gap:6px;border-radius:11px;box-shadow:0 3px var(--ink),inset 0 -4px #dce7f3,inset 0 3px white}
+  .primary{font-size:1.1rem;min-height:49px;box-shadow:0 3px var(--ink),inset 0 -5px #ffaf39,inset 0 4px #fff292}
+  #inside{padding:18px 16px 22px}
+}
+@media(max-width:560px){.majors{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:359px){
+  .corner{font-size:.92rem;gap:3px;padding:0 6px;min-height:35px;height:35px}
+  .corner .px{width:22px;height:22px}
+  .hint{height:35px;font-size:.82rem}
+  #blurb{font-size:.9rem}#trait{font-size:1.25rem}
+  .key{gap:4px;font-size:.94rem}.primary{font-size:1.1rem}.major{font-size:.9rem}
+  header{width:92%}
+}
+@media(max-width:900px) and (max-height:900px) {
+  header{padding-top:max(12px,env(safe-area-inset-top))}
+  main{gap:25px;padding:14px 0 max(16px,env(safe-area-inset-bottom))}
+}
+@media(min-width:680px) and (max-height:540px){
+  :root{--edge:2px}
+  header{width:92%;padding-top:8px}h1{font-size:1.5rem}
+  .square{width:38px;height:36px}
+  main{padding:10px 0 17px;grid-template-columns:min(42vw,81svh) min(47vw,390px);gap:4vw}
+  .field{width:100%}
+  .corner{font-size:.9rem;min-height:33px;height:33px;padding-inline:7px}
+  .corner.north{top:-10px}
+  .corner.west,.corner.east,.hint{bottom:-3px}
+  .hint{height:35px;font-size:.84rem}.hint .wide{display:none}
+  .bar{min-height:40px}.bar h2{font-size:1rem}#save{min-height:36px}
+  .sheet{--pad:14px}
+  .content{padding-block:9px 15px}
+  .profile{min-height:64px;gap:10px}
+  #stamp{width:16%}#source{font-size:.8rem}
+  #trait{font-size:1.15rem}#blurb{font-size:.875rem;line-height:1.36;margin-top:2px}
+  #rows{padding:4px 0 8px;margin-top:7px}
+  .row,.meter{height:30px;min-height:30px}
+  .track{height:15px}
+  .key{min-height:38px;font-size:.95rem}
+  .actions{gap:9px}
+}
+@media(max-width:900px){
+  .corner{padding:0 7px;letter-spacing:0;gap:3px}
+  .hint{gap:3px}
+  .major{gap:6px;padding:7px}
+  #roles button{font-size:.875rem}
+}
+@media(max-width:369px),(max-height:540px){
+  .hint img.px{display:none}
+  .corner{font-size:.9rem;padding:0 6px}
+  .major{padding:7px 4px}
+}
+@media(max-width:330px){.corner .px{width:19px;height:19px}}
+@media(min-width:901px) and (max-height:800px){.hint .wide{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="world">
+<canvas id="meadow" aria-hidden="true"></canvas>
+<header>
+  <h1>
+    <svg class="logo" viewBox="0 0 32 30" aria-hidden="true">
+      <g stroke="#22334e" stroke-width="2.2" stroke-linejoin="round">
+      <path fill="#bf9dfd" d="M16 2 2 27H30Z"/>
+      <path fill="#7ee598" d="M9 14.5 2 27H16Z"/>
+      <path fill="#ffce4b" d="M23 14.5 16 27H30Z"/>
+      <path fill="#fffdf1" d="M9 14.5H23L16 27Z"/>
+      </g>
+      <path fill="#eee1ff" d="M16 4.2 11 13h2.6L17.3 6.5Z"/>
+    </svg>
+    <span>学科三角</span>
+    <svg class="shine" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffdd4d" stroke="#263451" stroke-width="1.5" stroke-linejoin="round" d="M9 4 11 10 17 12 11 14 9 20 7 14 1 12 7 10Z"/><path fill="white" d="M19 0 20.3 3.7 24 5 20.3 6.3 19 10 17.7 6.3 14 5 17.7 3.7Z"/></svg>
+  </h1>
+  <nav aria-label="游戏设置">
+    <button class="square" id="audio" aria-label="开启音效" title="开启音效" aria-pressed="false">
+      <svg class="lineicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="playing" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+    </button>
+    <button class="square" id="help" aria-label="玩法说明" title="玩法说明">?</button>
+  </nav>
+</header>
+<main>
+  <section class="field" aria-label="学科三角坐标">
+    <svg id="board" viewBox="0 0 600 584" role="group" aria-label="点选三角形或拖动小猫，越靠近顶点，对应的成分越高">
+      <defs>
+        <linearGradient id="base"><stop stop-color="#60e795"/><stop offset=".49" stop-color="#fff2aa"/><stop offset="1" stop-color="#ffbf45"/></linearGradient>
+        <linearGradient id="tip" x2="0" y2="1"><stop stop-color="#aa8aff"/><stop offset=".32" stop-color="#c9b1ff" stop-opacity=".96"/><stop offset=".72" stop-color="#ebdfff" stop-opacity=".34"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="center"><stop stop-color="#fffdf6" stop-opacity=".47"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <path id="shape" d="M300 94 66 499.3H534Z" stroke-linejoin="round"/>
+      </defs>
+      <g class="touchable">
+        <use href="#shape" y="6" stroke="#244260" stroke-width="18" fill="#244260" opacity=".72"/>
+        <use href="#shape" stroke="#22334e" stroke-width="18" fill="#fff"/>
+        <use href="#shape" stroke="#fffff6" stroke-width="11" fill="#fffff6"/>
+        <use href="#shape" fill="url(#base)"/><use href="#shape" fill="url(#tip)"/><use href="#shape" fill="url(#center)"/>
+        <path id="grid" stroke="#fff" opacity=".76" fill="none" stroke-width="2"/>
+        <use href="#shape" fill="none" stroke="#233857" stroke-opacity=".3" stroke-width="1.8"/>
+        <g id="guides" fill="none" stroke-width="2.8" stroke-dasharray="4 8" stroke-linecap="round"></g>
+        <g id="dots" stroke="#22334e" stroke-width="4"></g>
+        <g id="marker">
+          <g id="pet">
+            <ellipse cx="0" cy="33" rx="29" ry="7" fill="#3b3652" opacity=".18"/>
+            <g class="bounce">
+              <image id="kitty" x="-41" y="-47" width="82" height="82" style="image-rendering:pixelated"/>
+            </g>
+          </g>
+          <circle r="45" fill="transparent"/>
+        </g>
+      </g>
+    </svg>
+    <button class="corner north" data-axis="2"><img class="px" data-art="skull" alt="">抽象推演</button>
+    <button class="corner west" data-axis="0"><img class="px" data-art="helmet" alt="">一线生产</button>
+    <button class="corner east" data-axis="1"><img class="px" data-art="coin" alt="">脱产空转</button>
+    <div class="hint"><img class="px" data-art="hand" alt=""><span>拖动小猫<span class="wide">，改变命运</span></span></div>
+  </section>
+  <section class="sheet window" aria-labelledby="sheet-title">
+    <div class="bar">
+      <h2 id="sheet-title"><img class="px" data-art="clip" alt="">活人鉴定书</h2>
+      <button id="save">
+        <svg class="lineicon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.8"/><path d="m3 16 5-5 6 6 3-3 4 4"/><circle cx="15.5" cy="9" r="1.6" fill="currentColor" stroke="none"/></svg>
+        保存图片
+      </button>
+    </div>
+    <div class="content">
+      <div class="profile">
+        <div id="stamp"><img class="px" id="traitIcon" data-art="skull" alt=""></div>
+        <div class="caption">
+          <div id="source" hidden></div>
+          <h3 id="trait"></h3>
+          <p id="blurb"></p>
+        </div>
+      </div>
+      <div id="roles" role="group" aria-label="换个工种" hidden></div>
+      <div id="rows" aria-label="调节各项占比"></div>
+      <div class="actions">
+        <button class="key primary" id="quiz"><img class="px" data-art="pen" alt="">测测我还剩多少人味</button>
+        <button class="key" id="atlas"><img class="px" data-art="books" alt="">专业图鉴</button>
+        <button class="key" id="random"><img class="px" data-art="dice" alt="">随机投胎</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="sr-only" id="announce" role="status" aria-live="polite"></div>
+</div>
+<dialog id="popup" class="window" aria-labelledby="dialogTitle">
+  <div class="bar"><h2 id="dialogTitle"></h2>
+    <button class="close" aria-label="关闭" id="close">
+      <svg class="lineicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div id="inside"></div>
+</dialog>
+<script>
+'use strict';
+// All sprites are drawn locally from a small shared palette.
+const ink = '#22334e';
+const colors = {
+  '#':ink,W:'#fffef5',C:'#f8f0d8',s:'#c0c9dc',b:'#82cff6',B:'#4082ce',
+  g:'#8be968',G:'#42b86c',h:'#258368',l:'#d6fa7d',Y:'#ffda4e',y:'#fff49a',
+  o:'#f59b34',O:'#b95e2a',p:'#ffb6ad',P:'#fe7777',r:'#d75253',u:'#c8adff',
+  U:'#9270e9',v:'#6552a6',a:'#8cf5de',t:'#3ac8c8',d:'#337b9d',n:'#ffdda2'
+};
+const sprites = {
+helmet:[
+'................',
+'......####......',
+'....##lggG##....',
+'...#glWggGgl#...',
+'..#glWlggGglG#..',
+'..#gWglggGggG#..',
+'.#glgglggGggGG#.',
+'.#gggglggGggGG#.',
+'.#ggggggggggGG#.',
+'.#GGGGGGGGGGGh#.',
+'#lllllllllllllg#',
+'#ggggggggggggGG#',
+'.##############.',
+'................',
+'................',
+'................'],
+skull:[
+'.....######.....',
+'...##WWWWWu##...',
+'..#WWWWWWWWWu#..',
+'.#WWWWWWWWWWWu#.',
+'.#WWWWWWWWWWWu#.',
+'.#WWWWWWWWWWWu#.',
+'.#WW###WW###Wu#.',
+'.#W####WW####u#.',
+'.#W####WW####u#.',
+'.#uWWWW##WWWWu#.',
+'..##uWWWWWWu##..',
+'....#WWWWWW#....',
+'....#W#WW#W#....',
+'....#u#uu#u#....',
+'.....######.....',
+'................'],
+cat:[
+'..............####......',
+'.........###.#lllg#.....',
+'........#lg##gggG#......',
+'........#Ggg#GG##.......',
+'.........#######........',
+'...##......##......##...',
+'..#WW##....##....##WW#..',
+'..#WppW##########WppW#..',
+'..#WppWWWWWWWWWWWWppW#..',
+'..#WpWWWWWWWWWWWWWWpW#..',
+'..#WWWWWWWWWWWWWWWWWW#..',
+'.#WWWWWWWWWWWWWWWWWWWW#.',
+'.#WWWWW##WWWWWW##WWWWW#.',
+'.#WWWWW##WWWWWW##WWWWW#.',
+'.#WWppW##WWWWWW##WppWW#.',
+'.#WWpppWWW#WW#WWWpppWW#.',
+'.#CWWWWWWWW##WWWWWWWWC#.',
+'..#CWWWWWWWWWWWWWWWWC#..',
+'...##CCCWWWWWWWWCCC##...',
+'....#WW##########WW#....',
+'....#CWW#WWWWWW#WWC#....',
+'.....####CCCCCC####.....',
+'.........######.........',
+'........................'],
+plant:[
+'..........####..',
+'........##lllg#.',
+'.......#lggggG#.',
+'.####..#ggGGG#..',
+'#llgg###GhG##...',
+'#lgggG#G###.....',
+'.#GGGGG##.......',
+'..####G#........',
+'......#G#.......',
+'....###G###.....',
+'..##nnnoooo##...',
+'.#noooOoOOooO#..',
+'.#############..',
+'................',
+'................',
+'................'],
+coin:[
+'......######....',
+'....##yyyyYo##..',
+'...#yyYYYYYooo#.',
+'...#yYYoYYYoOo#.',
+'...#YYoYYYoOOo#.',
+'....##YYYooOo#..',
+'...#######oOO#..',
+'.##yyyyYYo####..',
+'#yyYYYYYYYo#oo#.',
+'#yYYYooYYYo#Oo#.',
+'#YYYoYYYYoo#oo#.',
+'.##YYYYoo##OO#..',
+'.#o######oo##...',
+'.#ooOooOoo#.....',
+'..########......',
+'................'],
+math:[
+'...###########..',
+'..#uuuuuuuuuu#..',
+'.#uUUUUUUUUUU#..',
+'.#uUWWWWWWWUU#..',
+'.#uUUWUUUWUUU#..',
+'.#uUUWUUUWUUU#..',
+'.#uUUWUUUWUUU#..',
+'.#uUWWUUUWWUU#..',
+'.#uUUUUUUUUUU#..',
+'.#uUUUUUUUUUU#..',
+'.#############..',
+'.#WWWWWWWWWW#...',
+'.#sssssPPsss#...',
+'..#####PP####...',
+'......#r#.......',
+'......##........'],
+clip:[
+'......####......',
+'.....#YyyY#.....',
+'..###YYYYYY###..',
+'.#oo########oo#.',
+'.#oWWWWWWWWWWo#.',
+'.#oWWWWWWWWWWo#.',
+'.#oWGGW#####Wo#.',
+'.#oWWWWWWWWWWo#.',
+'.#oWuuW####WWo#.',
+'.#oWWWWWWWWWWo#.',
+'.#oWYYW#####Wo#.',
+'.#oWWWWWWWWWWo#.',
+'.#oWWWWWWWWWWo#.',
+'.#oooooooooooo#.',
+'..############..',
+'................'],
+dice:[
+'................',
+'..############..',
+'.#WWWWWWWWWWWs#.',
+'.#WWWWWWWWWWWs#.',
+'.#WW##WWW##WWs#.',
+'.#WW##WWW##WWs#.',
+'.#WWWWWWWWWWWs#.',
+'.#WWWWPPWWWWWs#.',
+'.#WWWWPPWWWWWs#.',
+'.#WWWWWWWWWWWs#.',
+'.#WW##WWW##WWs#.',
+'.#WW##WWW##WWs#.',
+'.#WWWWWWWWWWWs#.',
+'.#ssssssssssss#.',
+'..############..',
+'................'],
+books:[
+'...##...........',
+'..#gg######.....',
+'..#ll#bBB#..###.',
+'..#GG#Wbb###pPr#',
+'..#WW#BBB##pPr#.',
+'..#GG#bbb#PPr#..',
+'..#GG#bbb#WWr#..',
+'..#GG#bbb#PPr#..',
+'..#GG#bbb#PPr#..',
+'..#GG#bbb#PPr#..',
+'..#ll#WWW#WWr#..',
+'..#GG#BBB#PPr#..',
+'.##############.',
+'.#nooooooooooo#.',
+'..############..',
+'................'],
+pen:[
+'............##..',
+'...........#pp#.',
+'..........#pPP#.',
+'.........#WPr#..',
+'........#YW#....',
+'.......#yYo#....',
+'......#yYo#.....',
+'.....#yYo#......',
+'....#yYo#.......',
+'...#yYo#........',
+'..#WWo#.........',
+'..#nW#..........',
+'.###............',
+'.#...##########.',
+'................',
+'................'],
+star:[
+'.......##.......',
+'......#yy#......',
+'......#YY#......',
+'.....#yYYY#.....',
+'..###yYYYYY###..',
+'.#yyyYYYYYYYYY#.',
+'.#YYyYYYYYYYYo#.',
+'..#YYYYYYYYYo#..',
+'...#YYYYYYYo#...',
+'...#YYYYYYYoo#..',
+'..#YYYYYYYYYo#..',
+'..#YYYYooYYYo#..',
+'..#YYo###oYYo#..',
+'..####....###...',
+'................',
+'................'],
+hand:[
+'......##........',
+'.....#WW#.......',
+'.....#WW#.......',
+'.....#WW#.......',
+'.....#WW###.....',
+'.....#WW#WW##...',
+'..##.#WW#WW#W#..',
+'.#WW##WWWWWWWW#.',
+'.#WWWWWWWWWWWW#.',
+'..#WWWWWWWWWWW#.',
+'...#WWWWWWWWW#..',
+'...#CWWWWWWWC#..',
+'....#CCCCCCC#...',
+'....#########...',
+'....#bbbbbbb#...',
+'....#########...'],
+badge:[
+'...............####.....',
+'.............##lllg#....',
+'.....###....#lggggG#....',
+'....#llg##..#ggGGG#.....',
+'....#lgggG##ggG###......',
+'.....#GGGG#G###...#.....',
+'......####G#.....#Y#....',
+'...#......#G#.....#.....',
+'..#Y#.....#G#...#####...',
+'...#...####G####WWWWW#..',
+'.....##WWWW#WWWWWWWWW##.',
+'..###WWWWWWWWWWWWWWW#U#.',
+'.#u#WWWWWWWWWWWWW###uu#.',
+'.#u#WWWWWWWWWW###Uuuuu#.',
+'..#u###WWWW###UUuuu###..',
+'.#b#uuu####UUuuu###YYo#.',
+'#bWW###uuuuuu###WYYoo#..',
+'#tWWWWW######WWWWYo##...',
+'#t##WWWWWWWWWWW###oot#..',
+'.#tt###WWWWW###tttt##...',
+'..##ttt#####tttt###.....',
+'....###tttttt###........',
+'.......######...........',
+'........................']
+};
+const cache = {};
+// The cat shares the same pose across the three zones.
+function dressCat(name,hat,eyes) {
+  const rows=sprites.cat.slice();
+  rows.splice(0,hat.length,...hat);
+  rows.splice(12,eyes.length,...eyes);
+  sprites[name]=rows;
+}
+dressCat('workcat',[
+'..........####..........',
+'.......###yYYo###.......',
+'......#yYWyYYoYYo#......',
+'.....#yYWYyYYoYYYo#.....',
+'.....#yYYYyYYoYYYo#.....',
+'...##oYYYYYYYYYYYoo##...',
+'..#WW#yyyyyyyyyyyy#WW#..',
+'..#Wp##############pW#..'
+],['.#WWWW###WWWWWW###WWWW#.','.#WWWWW##WWWWWW##WWWWW#.']);
+dressCat('cashcat',[
+'.......##########.......',
+'........#YYYYYY#........',
+'.........#YYYY#.........',
+'........##YYYY##........',
+'.......#Y#YYYY#Y#.......',
+'...##..##########..##...'
+],['.#WWW####WWWWWW####WWW#.','.#WWW#YY#######YYo#WWW#.','.#Wpp####WWWWWW####ppW#.']);
+dressCat('ghostcat',[
+'........########........',
+'.......#YYYYYYYY#.......',
+'.......#Y######Y#.......',
+'.......#YYYYYYYY#.......',
+'........########........',
+'...##..............##...'
+],['.#WWW#WW#WWWWWW#WW#WWW#.','.#WWWW##WWWWWWWW##WWWW#.','.#WWp#WW#WWWWWW#WW#pWW#.','.#WWuuWWWWW##WWWWWuuWW#.','.#uWWWWWWWW##WWWWWWWWu#.']);
+const catFor=v=>['workcat','cashcat','ghostcat'][v.indexOf(Math.max(...v))];
+function tile(id) {
+  if (cache[id]) return cache[id];
+  const rows = sprites[id], el = document.createElement('canvas');
+  el.width = Math.max(...rows.map(row=>row.length)); el.height=rows.length;
+  const c=el.getContext('2d');
+  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    if (colors[ch]) {c.fillStyle=colors[ch]; c.fillRect(x,y,1,1)}
+  }));
+  return cache[id]=el;
+}
+function icon(id,cls='') {
+  return '<img class="px '+cls+'" src="'+tile(id).toDataURL()+'" draggable="false" alt="">';
+}
+function fillIcons(el=document) {
+  el.querySelectorAll('img[data-art]').forEach(img=>img.src=tile(img.dataset.art).toDataURL());
+}
+
+
+// Low-resolution scenery. Repaint only when the playing area changes size.
+function landscape(el, width, height, ground, small=false) {
+  let seed=107;
+  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  const rand=(size)=>Math.floor(random()*size);
+  const unit=small ? Math.max(1.8,Math.min(width/210,2.8)):Math.max(2.2,Math.min(width/460,height/258,4.5));
+  const w=el.width=Math.round(width/unit), h=el.height=Math.round(height/unit), level=Math.round(ground/unit);
+  const c=el.getContext('2d');
+  const rect=(x,y,a,b,col)=>{ c.fillStyle=col; c.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b)) };
+  function oval(x,y,rx,ry,col){
+    for(let k=-ry;k<=ry;k++){
+      const span=Math.round(rx*Math.sqrt(1-(k/ry)**2));
+      rect(x-span,y+k,2*span+1,1,col);
+    }
+  }
+  const sky=c.createLinearGradient(0,0,0,level);
+  ['#78c6fa','#91d8ff','#b8eaff','#e8faf6','#fff9d5'].forEach((col,i)=>sky.addColorStop([0,.35,.65,.9,1][i],col));
+  rect(0,0,w,h,sky);
+  function cloud(x,y,s){
+    x=Math.round(x);y=Math.round(y);
+    const puffs=[[-34,4,7,4],[-25,2,10,8],[-13,0,10,14],[0,-4,13,15],[11,0,11,10],[20,2,8,6],[28,4,9,3],[37,5,6,2]];
+    for (let j=0;j<3;j++){
+      const color=['#bde7ff','#e5f7ff','#fffef9'][j];
+      const step=Math.max(1,Math.round(1.25*s));
+      for(let xx=Math.round(-41*s);xx<44*s;xx+=step){
+        let top=7;
+        for(const [cx,cy,rx,ry] of puffs) {
+          let u=(xx/s-cx+(j===2?3:0))/rx;
+          if(Math.abs(u)<1) top=Math.min(top,cy-ry*Math.sqrt(1-u*u));
+        }
+        if(top>=7)continue;
+        const low=7-j*1.5-Math.round(Math.cos(xx/5)*.6);
+        const start=Math.round((top+j*.3)*s/step)*step;
+        if(low*s>start)rect(x+xx,y+start,step,Math.round(low*s)-start,color);
+      }
+    }
+    rect(x+9*s,y+10*s,19*s,1,'#ecfaff');
+    rect(x+30*s,y+10*s,4*s,1,'#ecfaff');
+    rect(x-46*s,y+4*s,10*s,1,'#fff');
+  }
+  const clouds=small?[[.07,.29,.62],[.88,.39,.73],[.08,.58,.55],[.73,.71,.48]]:
+    [[.03,.32,1.1],[.46,.19,.62],[.98,.34,1.28],[.67,.075,.36],[.15,.59,.59],[.525,.58,.75],[.85,.66,.68]];
+  clouds.forEach(([x,y,s])=>cloud(x*w,level*y,s));
+  function bird(x,y,z=1){
+    const color='#548cbe';
+    [[-4,-2,2],[-2,-1,2],[0,0,1],[1,-1,2],[3,-2,2]].forEach(([a,b,l])=>rect(x+a*z,y+b*z,l*z,z,color))
+  }
+  if(!small){bird(.105*w,.49*level);bird(.133*w,.46*level);bird(.898*w,.206*level);bird(.924*w,.181*level)}
+  for(let i=0;i<w/10;i++){
+    const x=rand(w), y=rand(level*.76);
+    if(i%5===0){rect(x-1,y,3,1,'#ffffffd4');rect(x,y-1,1,3,'#ffffffd4')}
+    else rect(x,y,1,1,'#ffffffbf');
+  }
+  // Distant peaks, rolling hills and the far treeline.
+  const depth=Math.min(78,level*.32);
+  for(let layer=0;layer<3;layer++){
+    const col=['#9adbe6','#72c8cf','#55b6aa'][layer];
+    const hi=['#b1e7e9','#89d4db','#73cdad'][layer];
+    for(let i=0;i<w;i++){
+      const x=i+layer*84;
+      const y=level-depth*(.63-layer*.19+.125*Math.cos(x*.037)+.068*Math.sin(x*.129)+.045*Math.cos(x*.23));
+      let t=Math.round(y/2)*2+rand(2);
+      rect(i,t,1,h-t,col);
+      rect(i,t,1,Math.max(1,2+Math.round(3*Math.sin(.126*x))+rand(2)),hi)
+    }
+  }
+  const hill=x=>level-(5+Math.cos(x*.035)*3+Math.sin(x*.021)*2);
+  function bush(x,y,r,far=false) {
+    let palette=far?['#349c88','#56bc89','#81d781']:['#268e73','#45b872','#7bd85d','#a3e664'];
+    oval(x,y,r,r,palette[0]);
+    oval(x-1,y-1,r-1,r-1,palette[1]);
+    oval(x-1,y-2,Math.max(1,r-2),Math.max(1,r-2),palette[2]);
+    for(let i=0;i<r;i++)rect(x+rand(r)-r*.5,y-r+rand(Math.max(2,r*.8)),2,1,palette[3]||palette[2]);
+  }
+  for(let x=0;x<w;x+=3+rand(5))bush(x,Math.round(hill(x)),4+rand(8),true);
+  for(let x=0;x<w;x++){
+    let y=hill(x);
+    rect(x,y,1,h-y,'#a6e966');rect(x,y,1,2,'#d5f782');
+    rect(x,y+6+Math.sin(x*.083)*3,1,h-y,'#83d957');
+    rect(x,y+17+Math.cos(x*.047)*5,1,h-y,'#66c951');
+  }
+  // Workshop, steam and a red-and-white radio mast.
+  function workshop(x,y){
+    const r=(i,j,a,b,col)=>rect(x+i,y+j,a,b,col);
+    const steel='#475a77';
+    for (const [cx,cy,rx,ry] of [[-6,-34,2,2],[-8,-38,4,3],[-13,-40,4,3],[-18,-43,5,3],[-24,-44,6,3]]){
+      oval(x+cx,y+cy,rx,ry,'#d9f3fb');oval(x+cx,y+cy-1,rx-1,ry-1,'#fffdf7');
+    }
+    for(const [offset,top] of [[-9,-33],[0,-27]]){
+      r(offset,top,6,-top,steel);r(offset+1,top+1,4,-top-1,'#ee6556');
+      r(offset+1,top+1,1,-top-1,'#ffab75');
+      for(let i=top+4;i<-12;i+=8)r(offset+1,i,4,3,'#ffefcf');
+      r(offset-1,top,8,2,steel);r(offset,top,5,1,'#a3b2c0');
+    }
+    r(-18,-13,37,15,steel);r(-17,-12,35,13,'#f9ce8b');
+    for(let dx=-18;dx<18;dx+=12){
+      for(let i=0;i<12;i++){
+        const high=Math.floor(i*.6);
+        r(dx+i,-13-high,1,high+2,steel);
+        if(i<10)r(dx+i,-11-high,1,high+1,'#7095b0');
+      }
+      r(dx+2,-9,9,6,steel);
+      for(let i=0;i<3;i++){r(dx+3+3*i,-8,2,4,'#8edcfc');r(dx+3+3*i,-8,2,2,'#ffefac')}
+    }
+    r(8,-11,10,13,steel);r(9,-10,8,11,'#8195a5');
+    for(let i=-9;i<0;i+=2)r(9,i,8,1,'#c1cdd4');
+  }
+  function mast(x,y) {
+    for(let k=0;k<=36;k++) {
+      const d=Math.round(k/5), color=k%12<6?'#d45d60':'#fffbef';
+      for(const side of [-1,1]){
+        rect(x+side*d-1,y-36+k,3,1,'#5a6882');
+        rect(x+side*d,y-36+k,1,1,color);
+        rect(x+Math.round(side*d*(k%9/4-1)),y-36+k,1,1,'#966177');
+      }
+      if(k%9===0)rect(x-d-2,y-36+k,2*d+5,1,'#495978');
+    }
+    rect(x,y-45,1,10,'#596486');rect(x-1,y-46,3,3,'#f95c57');rect(x,y-46,1,1,'#fff6dc');
+    for(const side of [-1,1])for(let j=0;j<2;j++)for(let k=-4;k<=4;k++){
+      rect(x+side*(5+3*j-Math.floor(k*k/8)),y-45+k,1,1,'#fffef6')
+    }
+  }
+  if(!small){
+    workshop(Math.round(w*.054),Math.round(hill(w*.054))+1);
+    mast(Math.round(w*.957),Math.round(hill(w*.957))+2);
+  }
+  for(let x=0;x<w;x+=4+rand(6)){
+    if(x>w*.105&&x<w*.89)continue;
+    bush(x,Math.round(hill(x))+6,4+rand(7));
+  }
+  function fence(x,y,count) {
+    const dark='#8f5342';
+    for(const offset of [0,6]){
+      rect(x,y+offset,count*16,4,dark);rect(x,y+offset,count*16,2,'#e99d55');rect(x,y+offset,count*16,1,'#ffe294');
+    }
+    for(let j=0;j<=count;j++){
+      let i=x+j*16;
+      rect(i,y-4,5,18,dark);rect(i+1,y-5,3,18,dark);
+      rect(i+1,y-3,3,15,'#ecaa60');rect(i+1,y-3,1,15,'#ffdd8e');
+      rect(i+1,y-4,3,1,'#ffdf8e');rect(i+2,y+1,1,1,dark);rect(i+2,y+7,1,1,dark);
+    }
+  }
+  if(!small) {fence(-7,level+6,Math.floor(w/93));fence(w-Math.floor(w/78)*16,level+4,Math.floor(w/78))}
+  for(let i=0;i<w*(h-level)/19;i++) {
+    const x=rand(w), y=level+4+rand(h-level);
+    const k=rand(6);
+    if(k<=1) {
+      rect(x,y,1,2,'#46b24e');rect(x-1,y-1,1,2,'#46b24e');rect(x+1,y,1,1,'#46b24e');
+    } else rect(x,y,1+rand(4),1,['#d6f77c','#b5ec63','#7bd350','#abe960'][k-2]);
+  }
+  function blossom(x,y,col,size=1) {
+    rect(x,y,1,5*size,'#227e4e');rect(x-2,y+2*size,2,1,'#319455');rect(x+1,y+3*size,2,1,'#27804c');
+    rect(x-size,y-size*2,size*3,size*5,col);rect(x-size*2,y-size,size*5,size*3,col);
+    rect(x,y,size,size,'#fa8f38');
+  }
+  for(let x=0;x<w;x+=5+rand(7)){
+    const k=Math.abs(x/w-.5)*2;
+    if(k>.69)bush(x,h-5-Math.round((k-.68)*34),6+rand(9));
+    if(k<.27&&random()>.18)continue;
+    let y=h-6-rand(Math.max(7,(h-level-12)*.85));
+    blossom(x,y,['#fffce9','#ffdf3e','#fffce9','#ff9295'][rand(4)],k>.78&&rand(4)===0?2:1);
+  }
+  for(let x=0;x<w;x++) {
+    const n=2+rand(5)+Math.abs(x/w-.5)*6;
+    rect(x,h-n,1,n,'#329e59');rect(x,h-n-2,1,rand(4),'#54b845')
+  }
+}
+
+
+// The three coordinates describe what you do. A discipline can occupy several positions.
+const axes = ['一线生产','脱产空转','抽象推演'];
+const flavor = ['人味','神人度','死感'];
+const art = ['helmet','coin','skull'];
+const tones = ['#62d584','#ffc747','#af96fa'];
+// Each entry has a major, a job, a playful split, a title and a punchline.
+const jobs = [
+  ['农学','下田',[96,1,3],'老天爷的乙方','你说家里办白事，想请三天假。导师问，麦子知道吗？'],
+  ['农学','农业融资',[8,89,3],'亩产八个亿','地里一共收了两茬。头茬韭菜，二茬投资人。'],
+  ['农学','产量建模',[21,5,74],'丰收在即','模型预测今年丰收。师弟问，咱们那块地还租吗？'],
+  ['机械','车间调试',[95,1,4],'人肉保险丝','机床坏了停机等件。你腰坏了，厂里给你配了把椅子。'],
+  ['机械','智能制造路演',[12,80,8],'无人车间','客户参观时，八个工人蹲在传送带底下，等你讲完无人化。'],
+  ['机械','仿真',[19,3,78],'有限元亡灵','仿真里能扛八吨。师傅坐上去那一下，你俩都没想到。'],
+  ['信通','基站抢修',[94,2,4],'人形信号塔','山里终于有信号了。第一条是领导问你怎么才回消息。'],
+  ['信通','卖套餐',[12,84,4],'亲情收割机','爷爷走了三年，家里唯一还在给他打电话的是续费专员。'],
+  ['信通','信息论',[6,2,92],'有效信息为零','你算了一下，三小时组会压缩到无损，只剩一句「重做」。'],
+  ['计算机','线上抢修',[89,5,6],'高可用牛马','服务器有主备，你没有。凌晨三点，主备一起给你打电话。'],
+  ['计算机','AI 融资',[3,93,4],'人工智能之父','投资人想看看底层模型。你让实习生们从机房出来打个招呼。'],
+  ['计算机','算法理论',[4,2,94],'多项式时间遗体','算法一定会停。你孙子问，能不能先把爷爷火化了？'],
+  ['金融','投行',[0,98,2],'赛博天龙人','厂子卖了叫轻资产，工人散了叫降本。你拿两页讣告又融了一轮。'],
+  ['金融','量化',[0,51,49],'精算活阎王','你算出员工平均能活到七十二。老板问，能不能按部门细分？'],
+  ['数学','纯数',[0,0,100],'非构造性遗体','导师证明了你的存在。家属问人在哪，他说这是非构造性证明。'],
+  ['数学','生产排程',[44,6,50],'最优解受害者','你排出了全厂最省人的班表。次日，人事按你的解把你裁了。'],
+  ['生物','实验室',[43,3,54],'培养皿家属','师妹问这批样品要养到什么时候。导师看了眼你的入学年份。'],
+  ['化学','守仪器',[38,4,58],'即用型耗材','你心跳停了。师弟在群里问，你明早的机时还用吗？'],
+  ['物理','理论物理',[3,2,95],'真空中的遗属','你走得很安详。计算时已忽略摩擦、空气阻力及家属的意见。'],
+  ['物理','修仪器',[82,1,17],'人形接地线','招生简章上写探索宇宙起源。你蹲了三天，找到了噪声起源。'],
+  ['土木','驻场',[91,7,2],'永久性临建','项目上唯一没过验收的是宿舍。没事，里面住的是你。'],
+  ['土木','投标',[13,81,6],'工期魔术师','你一晚上把工期砍了半年。工友用接下来的半年补了这一晚。'],
+  ['临床医学','值夜班',[91,2,7],'唯一清醒的病人','查房时主任问床上这位怎么还没出院。护士说，这是咱们住院总。'],
+  ['食品科学','生产线',[86,7,7],'保质期倒挂','厂里规定过期的东西必须扔。你递上了三年前就到期的调休单。'],
+  ['园艺','苗圃',[93,3,4],'低等伴生植物','暴雨那天，老师给每盆苗都套了袋。你在雨里负责套。'],
+  ['农业经济','调研',[43,44,13],'田间统计误差','你问老乡种地一年挣多少。他说，加上你们发的问卷费吗？'],
+  ['金融工程','风险定价',[1,54,45],'风险转世专家','风险没有消失。恭喜，它现在有了一个刚签完字的名字。'],
+  ['统计学','抽样',[9,19,72],'幸存者偏差','你在岗调查了全厂员工，严谨地证明了本厂裁员率为零。'],
+  ['会计','做账',[18,74,8],'平账法师','公司给你买花圈。你托梦回来，说发票抬头开错了。'],
+  ['电子商务','直播',[17,81,2],'全网最低命','直播间还剩最后三个名额。说的是下个月能留下的同事。'],
+  ['建筑学','改图',[41,24,35],'甲方指定亡灵','你托梦给甲方说自己死了。甲方问，梦里这版能不能导个图？'],
+  ['法学','合同审查',[12,59,29],'自愿加班见证人','你写了一份完美的自愿加班协议。老板看完让你先签。'],
+  ['新闻学','驻厂采访',[57,39,4],'人间观察员','工人说不想再干了。见报时只剩「想干」，还加了个感叹号。'],
+  ['哲学','本体论',[1,4,95],'存在待定','你怀疑自己是否存在。财务倒是早就有结论了。'],
+  ['艺术设计','外包',[50,39,11],'遗照乙方','家属选中了你的第一版遗照。甲方坚持看看第十七版。'],
+  ['心理学','员工关怀',[28,52,20],'匿名问卷管理员','员工匿名填完了倦怠量表。老板问，最严重那三个叫什么？']
+];
+const jobLabel = job => job[0]+' · '+job[1];
+const byJob = new Map(jobs.map(job=>[jobLabel(job),job]));
+const majors = [...new Set(jobs.map(job=>job[0]))];
+const questions = [
+  ['凌晨三点，整条产线停了。你为什么醒着？',['我在机器底下，群里一直有人问修好没。',0],['明早路演，得把「停产」改成「惜售」。',1],['理论上它没停。我在找现实错在哪。',2]],
+  ['公司要建无人车间，你负责哪一块？',['把现场的工人从宣传片里抠掉。',1],['证明一个人都没有时，人均产值无定义。',2],['蹲在镜头外面，卡料了就伸手拨一下。',0]],
+  ['导师说「这东西有望传三代」。他说的是？',['证明的最后一步。',2],['实验室唯一一把还能用的扳手。',0],['我爸给项目做的连带担保。',1]],
+  ['暴雨把试验田淹了，群里第一条是你发的。',['泵我扛来了。哪个傻逼把插头剪了？',0],['原先算旱地，现在改水田还来得及吗？',2],['拍张横图，明年防灾经费就靠它了。',1]],
+  ['老板体恤一线，给每人发了把椅子。你在干嘛？',['把椅子折算进年薪。',1],['站着给椅子拧螺丝。',0],['研究坐下和下班之间有没有必然联系。',2]],
+  ['你葬礼那天，单位来人了。来干嘛？',['拿我当反例，驳斥「时间总会有的」。',2],['问花圈能不能印个招聘二维码。',1],['找我裤兜里那把配电房钥匙。',0]]
+];
+const outcomes = {
+  mix:['课题组杂交种','白天干活，晚上写稿，凌晨替老板解释为什么活还没干完。','clip'],
+  center:['三位一体牛马','你会修机器、写证明、给投资人画饼。老板参加完你的葬礼，挂了三个招聘岗。','helmet'],
+  '0':['人味尚存','你的岗位随时能被替代。你请了半天假，领导打了四十个电话。','helmet'],
+  '1':['脱产神人','你这辈子离生产线最近的一次，是把它圈起来打包卖了。','coin'],
+  '2':['半步飞升','你已经把问题简化到只剩一个人了。导师说，这个人也可以忽略。','skull'],
+  '01':['上市敲钟人','老板说上市喜悦要和一线共享。敲钟那天，车间破例开了电视。','coin'],
+  '02':['低值易耗品','设备死机，厂家连夜派人。你死在工位上，导师让师弟接着做。','skull'],
+  '12':['地府精算师','你假设工人不会累。答辩委员还没开口，台下三个老板加了你微信。','math'],
+  '0x':['最后一个活人','全厂只剩你一个活人。老板说得好听，叫你人机交互界面。','helmet'],
+  '1x':['脱产大罗金仙','厂子卖了叫轻资产，工人散了叫降本。你拿两页讣告又融了一轮。','coin'],
+  '2x':['非构造性遗体','导师证明了你的存在。家属问人在哪，他说这是非构造性证明。','skull']
+};
+function resultFor(v,title=''){
+  const [a,b,c]=[0,1,2].sort((i,j)=>v[j]-v[i]);
+  const job=byJob.get(title);
+  if(job) return [job[3],job[4],art[a]];
+  if (v[a]-v[c]<=2) return outcomes.center;
+  if (v[a]>=85) return outcomes[a+'x'];
+  if (v[a]-v[c]<=15 || (v[c]>=24 && v[a]<48)) return outcomes.mix;
+  if (v[a]-v[b]<21 && v[b]>=28) return outcomes[[a,b].sort().join('')];
+  return outcomes[a];
+}
+
+
+const $=id=>document.getElementById(id);
+const board=$('board'), marker=$('marker'), dialog=$('popup'), inside=$('inside');
+const corners=[[66,499.3],[534,499.3],[300,94]];
+const pos=v=>[300+2.34*(v[1]-v[0]),499.3-4.053*v[2]];
+const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
+const mix=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t);
+const distance=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+const say=(v)=>axes.map((name,i)=>name+' '+v[i]+'%').join('，');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let values=[45,20,35], source='', sound=false, audio, grabbing=null, activeMajor='';
+// Largest remainders prevent independent rounding from losing a point.
+function round(v) {
+  const a=v.map(x=>Math.max(x,0));
+  const total=a.reduce((p,x)=>p+x,0);
+  const exact=a.map(x=>total?100*x/total:100/3);
+  const result=exact.map(Math.floor);
+  const rank=[0,1,2].sort((i,j)=>(exact[j]-result[j])-(exact[i]-result[i]));
+  const missing=100-result[0]-result[1]-result[2];
+  for(let i=0;i<missing;i++) result[rank[i]]++;
+  return result;
+}
+function project(p,a,b){
+  const x=b[0]-a[0],y=b[1]-a[1];
+  return mix(a,b,clamp(((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y)));
+}
+function coords(p){
+  const m=(499.3-p[1])/405.3,f=(p[0]-66)/468-m/2;
+  const raw=[1-m-f,f,m];
+  if(Math.min(...raw)>=-1e-7)return round(raw);
+  const nearby=corners.map((a,i)=>project(p,a,corners[(i+1)%3]));
+  const q=nearby.sort((a,b)=>distance(a,p)-distance(b,p))[0];
+  const math=(499.3-q[1])/405.3,fin=(q[0]-66)/468-math/2;
+  return round([1-math-fin,fin,math]);
+}
+function setup(){
+  fillIcons();
+  $('favicon').href=tile('workcat').toDataURL();
+  let paths='';
+  corners.forEach((a,i)=>{
+    const b=corners[(i+1)%3],c=corners[(i+2)%3];
+    for(let j=1;j<10;j++)paths+='M'+mix(a,b,j/10).join(' ')+'L'+mix(a,c,j/10).join(' ');
+  });
+  $('grid').setAttribute('d',paths);
+  $('dots').innerHTML=corners.map(([x,y],i)=>'<g data-corner="'+i+'" transform="translate('+x+' '+y+')"><circle r="16" fill="'+tones[i]+'"/><circle r="8.5" fill="none" stroke="#ffffffc0" stroke-width="3"/><circle r="24" stroke="none" fill="transparent"/></g>').join('');
+  $('guides').innerHTML=['#238454','#c87b20','#8058d0'].map(color=>'<path stroke="'+color+'" opacity=".85"/>').join('');
+  $('rows').innerHTML=axes.map((name,i)=>'<label class="row" title="'+name+' · '+flavor[i]+'" style="--tone:'+tones[i]+'">'+icon(art[i])+'<span class="measure">'+flavor[i]+'</span>'+
+    '<span class="meter"><span class="track"><span class="fill" style="display:block"></span></span><input type="range" min="0" max="100" step="1" aria-label="'+name+' · '+flavor[i]+'占比"></span><span class="percent"></span></label>').join('');
+}
+setup();
+const fields=Array.from(document.querySelectorAll('.meter input'));
+const fills=Array.from(document.querySelectorAll('.fill'));
+const percents=Array.from(document.querySelectorAll('.percent'));
+const lines=Array.from($('guides').children);
+
+function beep(notes=[523,659],time=.08){
+  if(!sound)return;
+  try {
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!Context)return;
+    if(!audio)audio=new Context();
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
+    notes.forEach((pitch,n)=>{
+      const at=audio.currentTime+n*time;
+      const osc=audio.createOscillator(), gain=audio.createGain();
+      osc.type='triangle';osc.frequency.value=pitch;
+      gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(.11,at+.009);
+      gain.gain.exponentialRampToValueAtTime(.001,at+time*1.55);
+      osc.connect(gain); gain.connect(audio.destination);osc.start(at);osc.stop(at+time*1.7);
+    });
+  } catch{}
+}
+$('audio').onclick=()=>{
+  sound=!sound;
+  $('audio').setAttribute('aria-pressed',sound);
+  $('audio').setAttribute('aria-label',$('audio').title=sound?'关闭音效':'开启音效');
+  beep([523,659,784]);
+};
+function render(v,title=activeMajor?activeMajor+' · 手动调整':'',animate=false) {
+  const previous=$('trait').textContent;
+  values=v;source=title;
+  const p=pos(v);
+  marker.setAttribute('transform','translate('+p.join(' ')+')');
+  // Leave the coordinate fixed while tucking the ears and paws inside the labels.
+  const compact=board.getBoundingClientRect().width<450;
+  const shift=clamp((v[2]-90)/10)*(compact?29:15)-clamp((8-v[2])/8)*(compact?25:11);
+  $('pet').setAttribute('transform','translate(0 '+shift+')');
+  v.forEach((n,i)=>{
+    const q=project(p,corners[(i+1)%3],corners[(i+2)%3]);
+    lines[i].setAttribute('d','M'+p.join(' ')+' L'+q.join(' '));
+    fills[i].style.width=n+'%';
+    percents[i].textContent=n+'%';
+    fields[i].value=n;
+    fields[i].setAttribute('aria-valuetext',n+'%');
+  });
+  const [trait,blurb,image]=resultFor(v,title);
+  const cat=catFor(v);
+  if ($('kitty').dataset.skin!==cat) {
+    $('kitty').setAttribute('href',tile(cat).toDataURL());
+    $('kitty').dataset.skin=cat;
+  }
+  for(const btn of $('roles').children)btn.setAttribute('aria-pressed',btn.dataset.job===title);
+  $('source').hidden=!title;
+  $('source').textContent=title;
+  $('trait').textContent=trait;
+  $('blurb').textContent=blurb;
+  if(previous!==trait||animate) $('traitIcon').src=tile(image).toDataURL();
+  if(animate) {
+    $('stamp').classList.remove('pop');
+    void $('stamp').offsetWidth;
+    $('stamp').classList.add('pop');
+    announce();
+  }
+}
+function announce(){$('announce').textContent=source+' '+$('trait').textContent+'。'+$('blurb').textContent+say(values)}
+function choose(v,title='') {
+  const name=byJob.get(title)?.[0]||'';
+  if(activeMajor!==name){
+    activeMajor=name;
+    const variants=jobs.filter(job=>job[0]===name);
+    $('roles').hidden=variants.length<2;
+    $('roles').replaceChildren();
+    if(variants.length>1)for(const job of variants){
+      const btn=document.createElement('button');
+      btn.textContent=job[1];
+      btn.dataset.job=jobLabel(job);
+      btn.onclick=()=>choose(job[2],jobLabel(job));
+      $('roles').appendChild(btn);
+    }
+  }
+  render(v,title,true);
+  beep([523,659,784,1046],.067);
+  if(matchMedia('(max-width:900px)').matches && board.getBoundingClientRect().top<0 && !byJob.has(title)) {
+    board.scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'start'});
+  }
+}
+function local(e){
+  const pt=board.createSVGPoint();
+  pt.x=e.clientX;pt.y=e.clientY;
+  const p=pt.matrixTransform(board.getScreenCTM().inverse());
+  return [p.x,p.y];
+}
+function move(e){
+  if(!grabbing||grabbing.id!==e.pointerId)return;
+  const p=local(e);
+  render(coords([p[0]+grabbing.dx,p[1]+grabbing.dy]));
+}
+board.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||grabbing||!e.target.closest('.touchable'))return;
+  const p=local(e),r=pos(values);
+  const startOnKitty=marker.contains(e.target);
+  grabbing={id:e.pointerId,dx:startOnKitty?r[0]-p[0]:0,dy:startOnKitty?r[1]-p[1]:0};
+  board.setPointerCapture(e.pointerId);
+  board.classList.add('dragging');
+  if(!startOnKitty){
+    const i=corners.findIndex(q=>distance(p,q)<24**2);
+    if(i>=0)render([0,1,2].map(j=>j===i?100:0));else move(e);
+  }
+});
+board.addEventListener('pointermove',move);
+function release(e){
+  if(grabbing?.id!==e.pointerId)return;
+  grabbing=null;
+  board.classList.remove('dragging');
+  announce();beep([440+2*values[0],670+3*values[2]]);
+}
+['pointerup','pointercancel','lostpointercapture'].forEach(kind=>board.addEventListener(kind,release));
+document.querySelectorAll('.corner').forEach(btn=>btn.onclick=()=>{
+  const i=Number(btn.dataset.axis);
+  choose([0,1,2].map(j=>i===j?100:0));
+});
+fields.forEach((slider,i)=>{
+  const a=(i+1)%3,b=(i+2)%3;
+  let fraction;
+  const begin=()=>{fraction=values[a]+values[b]?values[a]/(values[a]+values[b]):.5};
+  slider.addEventListener('pointerdown',begin);
+  slider.addEventListener('input',()=>{
+    if(fraction===undefined)begin();
+    const v=values.slice();
+    v[i]=Number(slider.value);
+    v[a]=Math.round((100-v[i])*fraction);v[b]=100-v[i]-v[a];
+    render(v);
+  });
+  slider.addEventListener('change',()=>{fraction=undefined;announce();beep([380+values[i]*6])});
+});
+$('random').onclick=()=>{
+  let v;
+  do{
+    const [a,b]=[Math.floor(Math.random()*101),Math.floor(Math.random()*101)].sort((x,y)=>x-y);
+    v=[a,b-a,100-b];
+  }while(resultFor(v)===resultFor(values));
+  choose(v);
+};
+function show(kind,title,picture,html){
+  dialog.className='window '+kind;
+  $('dialogTitle').innerHTML=icon(picture)+title;
+  inside.innerHTML=html;
+  dialog.showModal();
+  inside.scrollTop=0;
+}
+$('close').onclick=()=>dialog.close();
+dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const b=dialog.getBoundingClientRect();
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()
+});
+dialog.addEventListener('close',()=>{if(!dialog.open)inside.replaceChildren()});
+$('help').onclick=()=>{
+  const meaning=['庄稼等收，机床等修，基站等你上山。你不来，真有东西不转。','金融路演那头最典型。离车间越远，越能决定车间该裁多少人。','一路推到纯数学。实物没了，假设还在。最后连你也被约掉了。'];
+  show('help','鉴定标准','workcat','<p>同一个人，白天在现场救火，晚上替老板画饼，凌晨证明火根本不存在。</p>'+
+    axes.map((name,i)=>'<div class="legend">'+icon(art[i])+'<div><b>'+name+' · '+flavor[i]+'</b>'+meaning[i]+'</div></div>').join('')+
+    '<p>拖动猫、点顶点或调彩条，看看会落个什么下场。答 6 题能测自己，选专业还能换工种。</p>'+
+    '<p class="note">本理论诞生于深夜群聊。样本量两人，同行评议时两人都笑了。</p><button class="key primary" id="ok">接受鉴定</button>');
+  $('ok').onclick=()=>dialog.close();
+};
+$('atlas').onclick=()=>{
+  beep([493,659]);
+  show('atlas','专业图鉴','books',
+    '<p class="note">干什么活，决定你还剩几成人味。标有「可换岗」的专业，选完能在鉴定书里切换工种。</p><div class="majors">'+
+    majors.map((name,i)=>{
+      const options=jobs.filter(job=>job[0]===name);
+      const v=options[0][2];
+      return '<button class="major" data-index="'+i+'" aria-pressed="'+(name===activeMajor)+'">'+icon(art[v.indexOf(Math.max(...v))])+'<span>'+name+'<small>'+(options.length>1?'可换岗 · '+options.length+' 种':options[0][1])+'</small></span></button>';
+    }).join('')+'</div>');
+  inside.querySelectorAll('.major').forEach(btn=>btn.onclick=()=>{
+    const job=jobs.find(row=>row[0]===majors[+btn.dataset.index]);
+    dialog.close();choose(job[2],jobLabel(job));
+  });
+};
+$('quiz').onclick=()=>{
+  const choices=[];
+  show('quiz','活人鉴定','pen','');
+  beep([523,784]);
+  function ask(){
+    const n=choices.length;
+    const [q,...options]=questions[n];
+    inside.innerHTML='<div class="stage"><div class="steps">'+questions.map((_,j)=>'<i class="'+(j<n?'done':j===n?'now':'')+'"></i>').join('')+'</div>'+(n+1)+' / '+questions.length+'</div>'+
+      '<h3 id="question" tabindex="-1">'+q+'</h3>'+
+      options.map(([label],i)=>'<button class="answer"><span class="letter">'+('ABC'[i])+'</span>'+label+'</button>').join('')+
+      '<div class="quizfoot"><button id="prev" '+(n?'':'disabled')+'>上一题</button><span>如实作答，老板看不到</span></div>';
+    inside.scrollTop=0;
+    $('question').focus({preventScroll:true});
+    $('prev').onclick=()=>{choices.pop();beep([440]);ask()};
+    inside.querySelectorAll('.answer').forEach((btn,i)=>btn.onclick=()=>{
+      choices.push(options[i][1]);
+      if(choices.length<questions.length){beep([540+n*62]);ask();return}
+      const tally=[0,0,0];
+      choices.forEach(axis=>tally[axis]++);
+      dialog.close();
+      choose(round(tally),'我的答题结果');
+    });
+  }
+  ask();
+};
+render(values);
+function paintWorld(){
+  const frame=$('world'),small=board.getBoundingClientRect().bottom < document.querySelector('.sheet').getBoundingClientRect().top;
+  const floor=small?board.getBoundingClientRect().bottom-frame.getBoundingClientRect().top+12:frame.offsetHeight*.825;
+  landscape($('meadow'),frame.offsetWidth,frame.offsetHeight,floor,small);
+  render(values,source);
+}
+if(window.ResizeObserver){
+  const observer=new ResizeObserver(paintWorld);
+  observer.observe($('world'));observer.observe(board);
+}else window.addEventListener('resize',paintWorld);
+paintWorld();
+
+
+function poster(){
+  const out=document.createElement('canvas');
+  out.width=1080;out.height=1440;
+  const c=out.getContext('2d');
+  c.scale(2,2);c.imageSmoothingEnabled=false;c.lineJoin='round';c.lineCap='round';
+  const bg=document.createElement('canvas');
+  landscape(bg,540,720,537,true);
+  c.drawImage(bg,0,0,540,720);
+  const [trait,blurb]=resultFor(values,source);
+  function rect(x,y,w,h,r,fill,stroke){
+    c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=fill;c.fill();
+    if(stroke){c.lineWidth=3;c.strokeStyle=ink;c.stroke()}
+  }
+  function text(s,x,y,size,bold=800,align='center'){
+    c.fillStyle=ink;c.font=bold+' '+size+'px "Microsoft YaHei","PingFang SC",sans-serif';
+    c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y);
+  }
+  const draw=(id,x,y,size)=>c.drawImage(tile(id),x-size/2,y-size/2,size,size);
+  text('学科三角',270,42,36,900);
+  draw('star',165,47,32);draw('star',375,47,32);
+  const points=[[130,363],[410,363],[270,120.5]];
+  c.beginPath();points.forEach(p=>c.lineTo(...p));c.closePath();
+  c.lineWidth=11;c.strokeStyle=ink;c.stroke();c.lineWidth=5;c.strokeStyle='#fffdf4';c.stroke();
+  const base=c.createLinearGradient(130,0,410,0);base.addColorStop(0,tones[0]);base.addColorStop(.5,'#fff6ae');base.addColorStop(1,tones[1]);c.fillStyle=base;c.fill();
+  const tip=c.createLinearGradient(0,120,0,363);tip.addColorStop(0,tones[2]);tip.addColorStop(.35,'#ceb3ffee');tip.addColorStop(1,'#ffffff00');c.fillStyle=tip;c.fill();
+  c.strokeStyle='#ffffffb3';c.lineWidth=1.3;c.beginPath();
+  points.forEach((a,i)=>{
+    for(let j=1;j<8;j++){
+      c.moveTo(...mix(a,points[(i+1)%3],j/8));
+      c.lineTo(...mix(a,points[(i+2)%3],j/8));
+    }
+  });c.stroke();
+  const [a,f,m]=values;
+  text(axes[2],270,77,20);text(axes[0],56,364,19);text(axes[1],484,364,19);
+  draw(catFor(values),270+(f-a)*1.4,360-2.425*m,56);
+  rect(30,402,480,272,22,ink);rect(30,396,480,272,22,'#fffdf3',true);
+  text(source||'活人鉴定书',270,427,18,600);
+  rect(270-trait.length*17,479,trait.length*34,10,2,'#ffe170');
+  text(trait,270,468,34,900);
+  const lines=[blurb];
+  if(blurb.length>20){
+    const mid=Math.ceil(blurb.length/2);
+    const cuts=Array.from({length:21},(_,i)=>i+1).filter(i=>blurb.length-i<=21&&'，。！？'.includes(blurb[i-1]));
+    let cut=cuts.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid))[0]||mid;
+    if('，。！？、」'.includes(blurb[cut]))cut++;
+    lines.splice(0,1,blurb.slice(0,cut),blurb.slice(cut));
+  }
+  lines.forEach((s,i)=>text(s,270,521+i*28+(2-lines.length)*12,20,500));
+  values.forEach((v,i)=>{
+    const x=123+i*147;
+    draw(art[i],x-35,597,30);text(flavor[i],x+15,598,20);
+    text(v+'%',x,635,28,900);
+  });
+  return out.toDataURL('image/png');
+}
+$('save').onclick=()=>{
+  beep([659,988]);
+  const url=poster();
+  show('poster','保存鉴定书','clip','<img alt="活人鉴定书结果图" id="poster"><p class="note">手机上也可以长按图片保存</p><a class="key primary" id="download">下载图片</a>');
+  $('poster').src=url;
+  $('download').href=url;
+  $('download').download='学科三角-'+$('trait').textContent+'.png';
+};
+
+
+</script>
+</body>
+</html>
