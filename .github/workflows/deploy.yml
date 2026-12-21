@@ -1,0 +1,44 @@
+name: Deploy to server
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy on server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::notice::未配置 DEPLOY_SSH_KEY 密钥，跳过实时部署（服务器定时任务会在约 1 分钟内自动同步）"
+            exit 0
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          cat > ~/.ssh/known_hosts <<'EOF'
+          42.194.141.146 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG3bo1yBhUn221o6sjckPRQwpgZWp1VUBtM2SSAqz3cK
+          EOF
+          for attempt in 1 2 3; do
+            echo "::group::第 $attempt 次尝试"
+            if ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 root@42.194.141.146; then
+              echo "::endgroup::"
+              echo "部署成功"
+              exit 0
+            fi
+            echo "::endgroup::"
+            sleep 5
+          done
+          echo "::error::服务器部署失败，请检查服务器 22 端口连通性或 sshd 日志"
+          exit 1
